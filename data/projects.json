@@ -57,22 +57,22 @@
   },
   {
     "id": "sample-editorial",
-    "title": "샘플 작업 3",
-    "year": "2025",
-    "category": "편집",
+    "title": "2027 SID in Busan 학술 심포지엄 A4 광고 디자인",
+    "year": "2026",
+    "category": "행사 홍보 · 인쇄 광고",
     "client": "",
-    "role": "편집 디자인",
-    "description": "",
+    "role": "광고 디자인 · 레이아웃 구성",
+    "description": "치과 임플란트 학술 심포지엄 ‘2027 SID in Busan’의 사전등록을 알리는 A4 인쇄 광고입니다. 광안대교와 노을이 물든 바다를 배경으로 부산의 장소성을 담았습니다. 상단에는 행사명과 일시, 장소를 배치하고, 중앙에는 사전등록 QR 코드와 교통비 적립 혜택을 모았습니다. 하단에는 네 명의 연자 사진과 강연 주제, 시간을 카드 형태로 정리해 프로그램을 한눈에 살펴볼 수 있도록 구성했습니다.\n\n연도는 2026년에 제작한 것으로, 클라이언트는 신흥 작업물 폴더를 기준으로 적었어요. 행사 개최 연도는 2027년이며, 광고에 표기된 주관사는 DV partners입니다.",
     "cover": {
-      "src": "images/sample-3.svg",
-      "w": 900,
-      "h": 900
+      "src": "images/sample-editorial-mxfl7exa4.jpg",
+      "w": 1697,
+      "h": 2400
     },
     "images": [
       {
-        "src": "images/sample-3.svg",
-        "w": 900,
-        "h": 900,
+        "src": "images/sample-editorial-mxfl7exa4.jpg",
+        "w": 1697,
+        "h": 2400,
         "half": false
       }
     ]
