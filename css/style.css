@@ -44,7 +44,38 @@ main { flex: 1; padding: 0 var(--gut) 80px; }
 
 /* 홈: 큰 이름 + 그리드 */
 .hero { padding: 1vh 0 28px; }
+.hero-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+.hero-type { flex: 1; min-width: 0; }
 .mega-wrap { width: 100%; overflow: hidden; }
+.mega[data-font="serif"] { font-family: "Gowun Batang", "Batang", serif; font-weight: 700; }
+.mega[data-font="hand"] { font-family: "Nanum Pen Script", "Gungseo", cursive; font-weight: 400; }
+.hero-photo {
+  width: clamp(108px, 19vw, 282px);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.hero-font {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.hero-font select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 4px 6px;
+}
+@media (max-width: 420px) {
+  .hero-photo { width: 26vw; }
+}
 .mega {
   display: inline-block;
   white-space: nowrap;

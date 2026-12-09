@@ -85,6 +85,8 @@
     }).join('') + '</div>';
   }
 
+  var heroFont = 'sans';
+
   function fitMega() {
     var el = document.querySelector('.mega');
     if (!el) return;
@@ -99,9 +101,19 @@
   function renderHome() {
     document.title = site.name || 'Portfolio';
     var cats = categories();
+    var photo = site.photo && img(site.photo.src);
     view.innerHTML =
       '<section class="hero">' +
-        '<div class="mega-wrap"><h1 class="mega">' + esc(site.name) + '</h1></div>' +
+        '<div class="hero-main">' +
+          '<div class="hero-type">' +
+            '<div class="mega-wrap"><h1 class="mega" data-font="' + heroFont + '">' + esc(site.name) + '</h1></div>' +
+            '<label class="hero-font">이름 글꼴 ' +
+              '<select><option value="sans">고딕</option><option value="serif">명조</option>' +
+                '<option value="hand">손글씨</option></select>' +
+            '</label>' +
+          '</div>' +
+          (photo ? '<img class="hero-photo" src="' + esc(photo) + '" alt="' + esc(site.name) + ' 프로필 사진">' : '') +
+        '</div>' +
         '<div class="hero-row">' +
           '<p class="tagline">' + esc(site.tagline) + '</p>' +
           (cats.length > 2
@@ -114,7 +126,15 @@
       '<div id="gridbox">' + gridHTML() + '</div>';
 
     fitMega();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMega);
+    if (document.fonts) document.fonts.ready.then(fitMega);
+    var fontSelect = view.querySelector('.hero-font select');
+    fontSelect.value = heroFont;
+    fontSelect.addEventListener('change', function () {
+      heroFont = fontSelect.value;
+      view.querySelector('.mega').dataset.font = heroFont;
+      fitMega();
+      if (document.fonts) document.fonts.ready.then(fitMega);
+    });
 
     var f = view.querySelector('.filters');
     if (f) {
