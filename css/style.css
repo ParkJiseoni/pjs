@@ -152,6 +152,8 @@ dd { margin: 0; }
   word-break: keep-all;
 }
 .about-side { display: grid; gap: 28px; align-content: start; font-size: 15px; }
+.portrait { max-width: 260px; }
+.portrait img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 25%; background: var(--ph); }
 .about-side .mail { font-size: 18px; font-weight: 600; }
 .about-side a:hover { color: var(--accent); }
 .links { list-style: none; padding: 0; display: grid; gap: 4px; }

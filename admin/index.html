@@ -55,6 +55,13 @@
     label.f.wide { grid-column: 1 / -1; }
     .hint { font-size: 12px; color: var(--mute); }
     h2 { font-size: 16px; }
+    label.btn { display: inline-block; }
+    .photorow { display: flex; gap: 16px; align-items: center; }
+    .pimg { width: 96px; aspect-ratio: 3 / 4; flex: none; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
+    .pimg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+    .pbtn { display: grid; gap: 6px; }
+    .phead { font-size: 13px; color: var(--mute); }
+    .prow { display: flex; gap: 6px; }
     .catf { display: grid; gap: 6px; align-content: start; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 2px 10px; font-size: 13px; cursor: pointer; }
@@ -183,6 +190,7 @@
     }
     function refs() {
       var set = {};
+      if (state.site.photo && /^images\//.test(state.site.photo.src)) set[state.site.photo.src] = 1;
       state.projects.forEach(function (p) {
         (p.images || []).forEach(function (im) { if (/^images\//.test(im.src)) set[im.src] = 1; });
         if (p.cover && /^images\//.test(p.cover.src)) set[p.cover.src] = 1;
@@ -330,8 +338,17 @@
       var s = state.site;
       var links = (s.links || []).map(function (l) { return l.label + ' | ' + l.url; }).join('\n');
       var cv = (s.cv || []).join('\n');
+      var hasPhoto = !!(s.photo && s.photo.src);
+      var photoHTML = '<div class="photorow"><div class="pimg">' +
+        (hasPhoto ? '<img src="' + esc(thumb(s.photo.src)) + '" alt="">' : '<span class="hint">없음</span>') +
+        '</div><div class="pbtn"><span class="phead">프로필 사진</span>' +
+        '<span class="hint">소개 페이지에 작게 보여요. 세로 3:4 사진이 잘 맞고, 다른 비율은 가운데 위쪽을 기준으로 잘려요.</span>' +
+        '<div class="prow"><label class="btn sm">' + (hasPhoto ? '사진 바꾸기' : '사진 올리기') +
+        '<input type="file" id="photofile" accept="image/*" hidden></label>' +
+        (hasPhoto ? '<button type="button" class="btn sm danger" data-act="photo-rm">지우기</button>' : '') +
+        '</div></div></div>';
       $('#app').innerHTML =
-        '<div class="panel" style="max-width:720px">' +
+        '<div class="panel" style="max-width:720px">' + photoHTML +
         '<label class="f">이름 (홈 화면에 크게 보여요)<input data-s="name" value="' + esc(s.name) + '"></label>' +
         '<label class="f">한 줄 소개<input data-s="tagline" value="' + esc(s.tagline) + '"></label>' +
         '<label class="f">소개글<textarea data-s="about" rows="5">' + esc(s.about) + '</textarea></label>' +
@@ -353,15 +370,16 @@
     function extFor(type) {
       return { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg' }[type] || 'jpg';
     }
-    function processImage(file) {
+    function processImage(file, maxSide) {
+      var MAX = maxSide || MAX_SIDE;
       if (!/^image\//.test(file.type)) return Promise.reject(new Error(file.name + ': 이미지 파일만 올릴 수 있어요'));
       var url = URL.createObjectURL(file);
       return loadImg(url).then(function (im) {
         var w = im.naturalWidth || 1200, h = im.naturalHeight || 800;
         var keepAsIs = file.type === 'image/svg+xml' || file.type === 'image/gif' ||
-          (Math.max(w, h) <= MAX_SIDE && file.size <= KEEP_BYTES && /^image\/(jpeg|png|webp)$/.test(file.type));
+          (Math.max(w, h) <= MAX && file.size <= KEEP_BYTES && /^image\/(jpeg|png|webp)$/.test(file.type));
         if (keepAsIs) return { blob: file, url: url, w: w, h: h };
-        var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+        var scale = Math.min(1, MAX / Math.max(w, h));
         var cw = Math.round(w * scale), ch = Math.round(h * scale);
         var cv = document.createElement('canvas');
         cv.width = cw; cv.height = ch;
@@ -375,6 +393,19 @@
           }, type, 0.9);
         });
       });
+    }
+    function setPhoto(file) {
+      if (!file) return;
+      toast('사진 처리 중...');
+      processImage(file, 1200).then(function (r) {
+        var path = 'images/profile-' + Date.now().toString(36) + '.' + extFor(r.blob.type);
+        state.newFiles[path] = r.blob;
+        state.previews[path] = r.url;
+        state.site.photo = { src: path, w: r.w, h: r.h };
+        setDirty(true);
+        renderSite();
+        toast('프로필 사진을 바꿨어요. 발행하면 사이트에 반영돼요.');
+      }).catch(function (e) { toast(e.message); });
     }
     var counter = 0;
     function addFiles(fileList) {
@@ -425,6 +456,12 @@
       var act = b.getAttribute('data-act');
       var p = state.projects[state.sel];
 
+      if (act === 'photo-rm') {
+        delete state.site.photo;
+        setDirty(true);
+        renderSite();
+        return;
+      }
       if (act === 'cat') {
         if (!p) return;
         p.category = b.getAttribute('data-v');
@@ -480,6 +517,7 @@
     $('#app').addEventListener('change', function (e) {
       var t = e.target;
       if (t.id === 'file') { addFiles(t.files); t.value = ''; return; }
+      if (t.id === 'photofile') { setPhoto(t.files[0]); t.value = ''; return; }
       if (t.getAttribute('data-act') === 'half') {
         var li = t.closest('li[data-k]');
         var p = state.projects[state.sel];

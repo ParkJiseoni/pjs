@@ -173,10 +173,15 @@
       return '<li><a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a></li>';
     }).join('');
     var cv = (site.cv || []).map(function (c) { return '<p>' + esc(c) + '</p>'; }).join('');
+    var ph = site.photo && img(site.photo.src);
+    var portrait = ph
+      ? '<figure class="portrait"><img src="' + esc(ph) + '" alt="' + esc(site.name) + ' 프로필 사진"' +
+        (site.photo.w && site.photo.h ? ' width="' + site.photo.w + '" height="' + site.photo.h + '"' : '') + '></figure>'
+      : '';
     view.innerHTML =
       '<section class="about">' +
         '<div class="about-text"><p>' + esc(site.about) + '</p></div>' +
-        '<div class="about-side">' +
+        '<div class="about-side">' + portrait +
           (site.email ? '<a class="mail" href="mailto:' + esc(site.email) + '">' + esc(site.email) + '</a>' : '') +
           (links ? '<ul class="links">' + links + '</ul>' : '') +
           (cv ? '<div class="cv">' + cv + '</div>' : '') +
