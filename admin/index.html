@@ -55,6 +55,11 @@
     label.f.wide { grid-column: 1 / -1; }
     .hint { font-size: 12px; color: var(--mute); }
     h2 { font-size: 16px; }
+    .catf { display: grid; gap: 6px; align-content: start; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 2px 10px; font-size: 13px; cursor: pointer; }
+    .chip:hover { border-color: var(--ink); }
+    .chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 
     .imgs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
     .imgs li { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--bg); position: relative; }
@@ -267,8 +272,7 @@
         '<button class="btn primary" type="button" data-act="add">+ 새 작업</button>' +
         '<ol id="plist"></ol>' +
         '<p class="hint">위에 있는 작업이 사이트에 먼저 보여요.</p></aside>' +
-        '<section id="editor"></section></div>' +
-        '<datalist id="cats"></datalist>';
+        '<section id="editor"></section></div>';
       renderList();
       renderEditor();
     }
@@ -281,15 +285,6 @@
           '<button class="sel" type="button" data-act="select">' + esc(p.title || '제목 없음') + '<small>' + esc(p.year) + '</small></button>' +
           '<span class="mv"><button type="button" data-act="p-up" aria-label="위로">↑</button><button type="button" data-act="p-dn" aria-label="아래로">↓</button></span></li>';
       }).join('') || '<li><span class="sel empty">아직 작업이 없어요</span></li>';
-      var dl = $('#cats');
-      if (dl) {
-        var seen = {};
-        dl.innerHTML = state.projects.map(function (p) {
-          if (!p.category || seen[p.category]) return '';
-          seen[p.category] = 1;
-          return '<option value="' + esc(p.category) + '">';
-        }).join('');
-      }
     }
 
     function imgsHTML(p) {
@@ -318,7 +313,7 @@
         '<div class="fields">' +
         '<label class="f wide">제목<input data-f="title" value="' + esc(p.title) + '"></label>' +
         '<label class="f">연도<input data-f="year" value="' + esc(p.year) + '" inputmode="numeric"></label>' +
-        '<label class="f">분류<input data-f="category" list="cats" value="' + esc(p.category) + '"></label>' +
+        '<div class="catf"><label class="f">분류<input data-f="category" value="' + esc(p.category) + '" autocomplete="off"></label><div class="chips" id="chips" aria-label="기존 분류"></div></div>' +
         '<label class="f">역할<input data-f="role" value="' + esc(p.role) + '"></label>' +
         '<label class="f">클라이언트<input data-f="client" value="' + esc(p.client) + '"></label>' +
         '<label class="f wide">설명<textarea data-f="description" rows="5">' + esc(p.description) + '</textarea></label>' +
@@ -328,6 +323,7 @@
         '<label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple hidden>이미지를 끌어다 놓거나 눌러서 고르세요<br><span class="hint">큰 이미지는 가로 ' + MAX_SIDE + 'px로 자동으로 줄여서 올려요</span></label>' +
         '<div><button class="btn danger" type="button" data-act="del">이 작업 삭제</button></div>' +
         '</div>';
+      renderCats();
     }
 
     function renderSite() {
@@ -429,6 +425,15 @@
       var act = b.getAttribute('data-act');
       var p = state.projects[state.sel];
 
+      if (act === 'cat') {
+        if (!p) return;
+        p.category = b.getAttribute('data-v');
+        var ci = $('[data-f="category"]');
+        if (ci) ci.value = p.category;
+        setDirty(true);
+        renderCats();
+        return;
+      }
       if (act === 'add') {
         var np = { id: uniqueId('work-' + Date.now().toString(36)), title: '새 작업', year: String(new Date().getFullYear()), category: '', client: '', role: '', description: '', cover: null, images: [] };
         state.projects.unshift(np);
@@ -516,12 +521,19 @@
       if (li && p) li.innerHTML = esc(p.title || '제목 없음') + '<small>' + esc(p.year) + '</small>';
     }
     function renderCats() {
-      var dl = $('#cats'); if (!dl) return;
-      var seen = {};
-      dl.innerHTML = state.projects.map(function (p) {
-        if (!p.category || seen[p.category]) return '';
-        seen[p.category] = 1; return '<option value="' + esc(p.category) + '">';
-      }).join('');
+      var box = $('#chips'); if (!box) return;
+      var cur = state.projects[state.sel];
+      var val = cur ? String(cur.category || '').trim() : '';
+      var seen = {}, list = [];
+      state.projects.forEach(function (p) {
+        var c = String(p.category || '').trim();
+        if (c && !seen[c]) { seen[c] = 1; list.push(c); }
+      });
+      box.innerHTML = list.length
+        ? list.map(function (c) {
+            return '<button type="button" class="chip' + (c === val ? ' on' : '') + '" data-act="cat" data-v="' + esc(c) + '">' + esc(c) + '</button>';
+          }).join('')
+        : '<span class="hint">분류를 입력하면 여기에 쌓여서, 다음부터 눌러서 고를 수 있어요</span>';
     }
 
     var appEl = $('#app');
