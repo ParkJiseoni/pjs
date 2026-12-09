@@ -1,28 +1,28 @@
 [
   {
     "id": "sample-poster",
-    "title": "샘플 작업 1",
+    "title": "카타로그 작업",
     "year": "2026",
-    "category": "포스터",
-    "client": "",
+    "category": "카타로그",
+    "client": "사내",
     "role": "그래픽 디자인",
-    "description": "관리자 페이지에서 이 샘플을 지우고 내 작업을 올려보세요.",
+    "description": "임플란트 브랜드 YUHAN evertis의 A3 가로형 소개 리플릿입니다.\n첫 번째 면은 어두운 배경에 제품 컷을 크게 놓고, 임상 사례(X-ray와 시술 전후 사진)를 단계별로 보여줘 제품의 신뢰감을 전달했습니다. 두 번째 면은 밝은 배경에서 10년 누적 생존율, 임상 데이터, 40여 개국 수출, 생산·품질관리 정보를 인포그래픽으로 정리했습니다.",
     "cover": {
-      "src": "images/sample-1.svg",
-      "w": 800,
-      "h": 1000
+      "src": "images/sample-poster-mxfkzgab0.jpg",
+      "w": 2400,
+      "h": 1697
     },
     "images": [
       {
-        "src": "images/sample-1.svg",
-        "w": 800,
-        "h": 1000,
-        "half": true
+        "src": "images/sample-poster-mxfkzgab0.jpg",
+        "w": 2400,
+        "h": 1697,
+        "half": false
       },
       {
-        "src": "images/sample-2.svg",
-        "w": 1200,
-        "h": 800,
+        "src": "images/sample-poster-mxfkzgil1.jpg",
+        "w": 2400,
+        "h": 1697,
         "half": false
       }
     ]
