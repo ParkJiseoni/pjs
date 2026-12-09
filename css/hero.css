@@ -1,0 +1,9 @@
+.portfolio-title { position: relative; isolation: isolate; }
+.portfolio-title .title-frame { min-width: 0; overflow: hidden; }
+.portfolio-title .title-text { display: inline-block; position: relative; margin: 0; white-space: pre; font-size: 100px; line-height: 1.12; letter-spacing: -.045em; padding: .02em .04em .06em 0; }
+.portfolio-title .title-background { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.portfolio-title[data-focus="top"] .title-background { object-position: center top; }
+.portfolio-title[data-focus="bottom"] .title-background { object-position: center bottom; }
+.portfolio-title:has(.title-background) { display: grid; align-items: center; min-height: clamp(140px, 27vw, 460px); }
+.portfolio-title:has(.title-background) .title-frame { margin-inline: clamp(12px, 3vw, 48px); }
+.hero-preview .portfolio-title:has(.title-background) { min-height: clamp(95px, 23vw, 235px); }

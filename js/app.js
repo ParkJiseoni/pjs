@@ -85,35 +85,14 @@
     }).join('') + '</div>';
   }
 
-  var heroFont = 'sans';
-
-  function fitMega() {
-    var el = document.querySelector('.mega');
-    if (!el) return;
-    var avail = el.parentNode.clientWidth;
-    el.style.fontSize = '100px';
-    var w = el.getBoundingClientRect().width;
-    if (!w) return;
-    var size = Math.min(Math.floor((100 * avail / w) * 0.99 * 10) / 10, 360);
-    el.style.fontSize = size + 'px';
-  }
+  function fitMega() { PortfolioTitle.fit(document.getElementById('home-title')); }
 
   function renderHome() {
     document.title = site.name || 'Portfolio';
     var cats = categories();
-    var photo = site.photo && img(site.photo.src);
     view.innerHTML =
       '<section class="hero">' +
-        '<div class="hero-main">' +
-          '<div class="hero-type">' +
-            '<div class="mega-wrap"><h1 class="mega" data-font="' + heroFont + '">' + esc(site.name) + '</h1></div>' +
-            '<label class="hero-font">이름 글꼴 ' +
-              '<select><option value="sans">고딕</option><option value="serif">명조</option>' +
-                '<option value="hand">손글씨</option></select>' +
-            '</label>' +
-          '</div>' +
-          (photo ? '<img class="hero-photo" src="' + esc(photo) + '" alt="' + esc(site.name) + ' 프로필 사진">' : '') +
-        '</div>' +
+        '<div id="home-title"></div>' +
         '<div class="hero-row">' +
           '<p class="tagline">' + esc(site.tagline) + '</p>' +
           (cats.length > 2
@@ -125,16 +104,7 @@
       '</section>' +
       '<div id="gridbox">' + gridHTML() + '</div>';
 
-    fitMega();
-    if (document.fonts) document.fonts.ready.then(fitMega);
-    var fontSelect = view.querySelector('.hero-font select');
-    fontSelect.value = heroFont;
-    fontSelect.addEventListener('change', function () {
-      heroFont = fontSelect.value;
-      view.querySelector('.mega').dataset.font = heroFont;
-      fitMega();
-      if (document.fonts) document.fonts.ready.then(fitMega);
-    });
+    PortfolioTitle.render(document.getElementById('home-title'), site, img, false);
 
     var f = view.querySelector('.filters');
     if (f) {
