@@ -1,0 +1,15 @@
+{
+  "name": "홍길동",
+  "tagline": "브랜드 아이덴티티와 그래픽을 만드는 시각디자이너입니다.",
+  "about": "글자와 색, 여백으로 이야기를 정리하는 시각디자이너입니다.\n브랜드 아이덴티티, 포스터, 편집 디자인 작업을 합니다.",
+  "email": "hello@example.com",
+  "links": [
+    { "label": "Instagram", "url": "https://instagram.com/" },
+    { "label": "Behance", "url": "https://behance.net/" }
+  ],
+  "cv": [
+    "2024 – 현재  프리랜서 시각디자이너",
+    "2021 – 2024  OO 디자인 스튜디오",
+    "2021  OO대학교 시각디자인과 졸업"
+  ]
+}

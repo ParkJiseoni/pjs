@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sample-poster",
+    "title": "샘플 작업 1",
+    "year": "2026",
+    "category": "포스터",
+    "client": "",
+    "role": "그래픽 디자인",
+    "description": "관리자 페이지에서 이 샘플을 지우고 내 작업을 올려보세요.",
+    "cover": { "src": "images/sample-1.svg", "w": 800, "h": 1000 },
+    "images": [
+      { "src": "images/sample-1.svg", "w": 800, "h": 1000, "half": true },
+      { "src": "images/sample-2.svg", "w": 1200, "h": 800, "half": false }
+    ]
+  },
+  {
+    "id": "sample-identity",
+    "title": "샘플 작업 2",
+    "year": "2026",
+    "category": "브랜딩",
+    "client": "",
+    "role": "아이덴티티",
+    "description": "",
+    "cover": { "src": "images/sample-2.svg", "w": 1200, "h": 800 },
+    "images": [
+      { "src": "images/sample-2.svg", "w": 1200, "h": 800, "half": false }
+    ]
+  },
+  {
+    "id": "sample-editorial",
+    "title": "샘플 작업 3",
+    "year": "2025",
+    "category": "편집",
+    "client": "",
+    "role": "편집 디자인",
+    "description": "",
+    "cover": { "src": "images/sample-3.svg", "w": 900, "h": 900 },
+    "images": [
+      { "src": "images/sample-3.svg", "w": 900, "h": 900, "half": false }
+    ]
+  }
+]

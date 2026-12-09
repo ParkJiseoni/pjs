@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>관리자</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root {
+      --bg: #F1F2F4; --ink: #15171C; --mute: #737985; --line: #D8DADF;
+      --panel: #FFFFFF; --accent: #3A35FF; --danger: #C62828;
+      --font: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--font); letter-spacing: -0.01em; }
+    button, input, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .top strong { font-size: 17px; }
+    #status { color: var(--mute); font-size: 13px; flex: 1; }
+    #status.dirty { color: var(--accent); font-weight: 600; }
+    .actions { display: flex; gap: 8px; }
+    .btn { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+    .btn:hover { border-color: var(--ink); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .btn.danger { color: var(--danger); }
+    .btn[disabled] { opacity: .5; cursor: wait; }
+    .btn.sm { padding: 2px 8px; font-size: 13px; }
+
+    .tabs { display: flex; gap: 4px; padding: 12px 20px 0; }
+    .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 12px; cursor: pointer; color: var(--mute); }
+    .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+
+    #app { padding: 20px; max-width: 1200px; margin: 0 auto; }
+    .split { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .list { display: grid; gap: 10px; }
+    .list ol { list-style: none; padding: 0; display: grid; gap: 4px; }
+    .list li { display: flex; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+    .list li.on { border-color: var(--ink); }
+    .list .sel { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 9px 10px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .list .sel small { color: var(--mute); margin-left: 6px; }
+    .list .mv { display: flex; padding-right: 4px; }
+    .list .mv button { background: none; border: 0; cursor: pointer; padding: 4px 6px; color: var(--mute); }
+    .list .mv button:hover { color: var(--accent); }
+
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: grid; gap: 16px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label.f { display: grid; gap: 4px; font-size: 13px; color: var(--mute); }
+    label.f input, label.f textarea { color: var(--ink); font-size: 15px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; }
+    label.f textarea { resize: vertical; line-height: 1.6; }
+    label.f.wide { grid-column: 1 / -1; }
+    .hint { font-size: 12px; color: var(--mute); }
+    h2 { font-size: 16px; }
+
+    .imgs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .imgs li { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--bg); position: relative; }
+    .imgs img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--line); }
+    .imgs .badge { position: absolute; top: 6px; left: 6px; background: var(--accent); color: #fff; font-size: 12px; padding: 1px 7px; border-radius: 10px; }
+    .ib { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; align-items: center; font-size: 13px; }
+    .ib button { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 7px; cursor: pointer; }
+    .ib button:hover { border-color: var(--ink); }
+    .ib label { display: flex; align-items: center; gap: 3px; margin-right: auto; cursor: pointer; }
+    .drop { display: grid; place-items: center; min-height: 90px; border: 1.5px dashed var(--mute); border-radius: 8px; color: var(--mute); cursor: pointer; text-align: center; padding: 12px; }
+    .drop.over, .drop:hover { border-color: var(--accent); color: var(--accent); }
+    .empty { color: var(--mute); }
+
+    dialog { border: 1px solid var(--line); border-radius: 10px; padding: 22px; width: min(460px, 92vw); background: var(--panel); color: var(--ink); }
+    dialog::backdrop { background: rgba(21, 23, 28, .4); }
+    dialog form { display: grid; gap: 12px; }
+    dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; max-width: 92vw; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+    #toast.show { opacity: 1; }
+    .err { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; line-height: 1.7; }
+
+    @media (max-width: 860px) {
+      .split { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: 1fr; }
+      .top { flex-wrap: wrap; }
+      #status { order: 3; flex-basis: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <strong>관리자</strong>
+    <span id="status" role="status"></span>
+    <div class="actions">
+      <button class="btn" id="btn-settings" type="button">GitHub 연결</button>
+      <button class="btn" id="btn-zip" type="button">ZIP 받기</button>
+      <button class="btn primary" id="btn-publish" type="button">발행</button>
+    </div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="works" aria-selected="true">작업</button>
+    <button type="button" role="tab" data-tab="site" aria-selected="false">소개 · 사이트</button>
+  </div>
+  <main id="app"></main>
+
+  <dialog id="dlg">
+    <form method="dialog" id="cfg-form">
+      <h2>GitHub 연결</h2>
+      <p class="hint">연결하면 [발행]을 누르는 즉시 저장소에 반영돼요. 토큰은 이 브라우저에만 저장돼요.</p>
+      <label class="f">저장소 주인 (아이디)<input id="c-owner" autocomplete="off" placeholder="예: my-id"></label>
+      <label class="f">저장소 이름<input id="c-repo" autocomplete="off" placeholder="예: portfolio"></label>
+      <label class="f">브랜치<input id="c-branch" autocomplete="off" placeholder="main"></label>
+      <label class="f">사이트 폴더 (저장소 루트면 비워두기)<input id="c-base" autocomplete="off" placeholder="예: public/"></label>
+      <label class="f">액세스 토큰<input id="c-token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+      <p class="hint">GitHub → Settings → Developer settings → Fine-grained tokens에서 이 저장소만 선택하고 Contents를 Read and write로 만드세요.</p>
+      <div class="row">
+        <button class="btn danger" type="button" id="c-clear">연결 지우기</button>
+        <button class="btn" type="button" id="c-cancel">닫기</button>
+        <button class="btn primary" type="submit" value="save">저장</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var CFG_KEY = 'pf-admin-cfg';
+    var MAX_SIDE = 2400;
+    var KEEP_BYTES = 2.5 * 1024 * 1024;
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+
+    var state = {
+      site: {}, projects: [],
+      orig: {},        // 서버에 이미 있는 이미지 경로
+      newFiles: {},    // 아직 발행하지 않은 이미지 {경로: Blob}
+      previews: {},    // 미리보기용 blob URL
+      dirty: false, sel: 0, tab: 'works', busy: false
+    };
+
+    /* ---------- 유틸 ---------- */
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    var toastTimer;
+    function toast(msg) {
+      var t = $('#toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3600);
+    }
+    function cfgGet() { try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch (e) { return {}; } }
+    function cfgSet(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {} }
+    function connected(c) { return !!(c.owner && c.repo && c.token); }
+
+    function setDirty(v) {
+      state.dirty = v;
+      var s = $('#status');
+      var c = cfgGet();
+      var mode = connected(c) ? 'GitHub 연결됨 · ' + c.owner + '/' + c.repo : 'GitHub 미연결 · ZIP으로 내려받아 올리기';
+      s.textContent = (v ? '저장 안 된 변경이 있어요 · ' : '변경 없음 · ') + mode;
+      s.className = v ? 'dirty' : '';
+    }
+    window.addEventListener('beforeunload', function (e) {
+      if (state.dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    function slugify(t) {
+      var s = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      return s || 'work-' + Date.now().toString(36);
+    }
+    function uniqueId(base) {
+      var id = base, n = 2;
+      while (state.projects.some(function (p) { return p.id === id; })) id = base + '-' + n++;
+      return id;
+    }
+    function refs() {
+      var set = {};
+      state.projects.forEach(function (p) {
+        (p.images || []).forEach(function (im) { if (/^images\//.test(im.src)) set[im.src] = 1; });
+        if (p.cover && /^images\//.test(p.cover.src)) set[p.cover.src] = 1;
+      });
+      return set;
+    }
+    function thumb(src) { return state.previews[src] || '../' + src; }
+
+    /* ---------- 데이터 불러오기 ---------- */
+    function fj(url) {
+      return fetch(url + '?v=' + Date.now()).then(function (r) {
+        if (!r.ok) throw new Error(url + ' ' + r.status);
+        return r.json();
+      });
+    }
+    function ghFetch(c, path, opts) {
+      opts = opts || {};
+      var headers = Object.assign({
+        'Authorization': 'Bearer ' + c.token,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      }, opts.headers || {});
+      return fetch('https://api.github.com/repos/' + c.owner + '/' + c.repo + path, {
+        method: opts.method || 'GET', headers: headers, body: opts.body
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (t) {
+            var m = t; try { m = JSON.parse(t).message || t; } catch (e) {}
+            var e = new Error('GitHub ' + r.status + ': ' + m); e.status = r.status; throw e;
+          });
+        }
+        return r;
+      });
+    }
+    function ghJSON(c, path, method, body) {
+      return ghFetch(c, path, {
+        method: method, body: body ? JSON.stringify(body) : undefined,
+        headers: body ? { 'Content-Type': 'application/json' } : {}
+      }).then(function (r) { return r.json(); });
+    }
+    function base(c) {
+      var b = (c.base || '').trim().replace(/^\/+/, '');
+      return b && !/\/$/.test(b) ? b + '/' : b;
+    }
+    function loadFromGitHub(c) {
+      function one(name) {
+        return ghFetch(c, '/contents/' + base(c) + 'data/' + name + '?ref=' + encodeURIComponent(c.branch || 'main'), {
+          headers: { 'Accept': 'application/vnd.github.raw+json' }
+        }).then(function (r) { return r.json(); });
+      }
+      return Promise.all([one('site.json'), one('projects.json')]);
+    }
+    function loadData() {
+      var c = cfgGet();
+      var p = connected(c) ? loadFromGitHub(c) : Promise.all([fj('../data/site.json'), fj('../data/projects.json')]);
+      return p.catch(function (err) {
+        if (connected(c)) {
+          toast('GitHub에서 불러오지 못해서 사이트의 현재 파일을 불러와요. (' + err.message + ')');
+          return Promise.all([fj('../data/site.json'), fj('../data/projects.json')]);
+        }
+        throw err;
+      });
+    }
+    function normalize(res) {
+      state.site = res[0] || {};
+      state.projects = (Array.isArray(res[1]) ? res[1] : []).map(function (p) {
+        p.images = Array.isArray(p.images) ? p.images : [];
+        p.cover = p.cover || (p.images[0] ? { src: p.images[0].src, w: p.images[0].w, h: p.images[0].h } : null);
+        return p;
+      });
+      state.orig = refs();
+      state.newFiles = {};
+      state.sel = 0;
+    }
+
+    /* ---------- 렌더링 ---------- */
+    function render() {
+      document.querySelectorAll('.tabs button').forEach(function (b) {
+        b.setAttribute('aria-selected', b.getAttribute('data-tab') === state.tab ? 'true' : 'false');
+      });
+      if (state.tab === 'site') renderSite(); else renderWorks();
+    }
+
+    function renderWorks() {
+      $('#app').innerHTML =
+        '<div class="split"><aside class="list">' +
+        '<button class="btn primary" type="button" data-act="add">+ 새 작업</button>' +
+        '<ol id="plist"></ol>' +
+        '<p class="hint">위에 있는 작업이 사이트에 먼저 보여요.</p></aside>' +
+        '<section id="editor"></section></div>' +
+        '<datalist id="cats"></datalist>';
+      renderList();
+      renderEditor();
+    }
+
+    function renderList() {
+      var ol = $('#plist');
+      if (!ol) return;
+      ol.innerHTML = state.projects.map(function (p, i) {
+        return '<li data-i="' + i + '"' + (i === state.sel ? ' class="on"' : '') + '>' +
+          '<button class="sel" type="button" data-act="select">' + esc(p.title || '제목 없음') + '<small>' + esc(p.year) + '</small></button>' +
+          '<span class="mv"><button type="button" data-act="p-up" aria-label="위로">↑</button><button type="button" data-act="p-dn" aria-label="아래로">↓</button></span></li>';
+      }).join('') || '<li><span class="sel empty">아직 작업이 없어요</span></li>';
+      var dl = $('#cats');
+      if (dl) {
+        var seen = {};
+        dl.innerHTML = state.projects.map(function (p) {
+          if (!p.category || seen[p.category]) return '';
+          seen[p.category] = 1;
+          return '<option value="' + esc(p.category) + '">';
+        }).join('');
+      }
+    }
+
+    function imgsHTML(p) {
+      if (!p.images.length) return '<p class="empty">아직 이미지가 없어요. 아래에서 올려주세요.</p>';
+      return '<ul class="imgs">' + p.images.map(function (im, k) {
+        var isCover = p.cover && p.cover.src === im.src;
+        return '<li data-k="' + k + '"><img src="' + esc(thumb(im.src)) + '" alt="">' +
+          (isCover ? '<span class="badge">대표</span>' : '') +
+          '<div class="ib">' +
+          '<label><input type="checkbox" data-act="half"' + (im.half ? ' checked' : '') + '> 반폭</label>' +
+          (isCover ? '' : '<button type="button" data-act="cover">대표로</button>') +
+          '<button type="button" data-act="i-up" aria-label="앞으로">↑</button>' +
+          '<button type="button" data-act="i-dn" aria-label="뒤로">↓</button>' +
+          '<button type="button" data-act="i-rm" aria-label="삭제">삭제</button>' +
+          '</div></li>';
+      }).join('') + '</ul>';
+    }
+
+    function renderEditor() {
+      var box = $('#editor');
+      if (!box) return;
+      var p = state.projects[state.sel];
+      if (!p) { box.innerHTML = '<div class="panel"><p class="empty">왼쪽에서 [+ 새 작업]을 눌러 첫 작업을 추가해보세요.</p></div>'; return; }
+      box.innerHTML =
+        '<div class="panel">' +
+        '<div class="fields">' +
+        '<label class="f wide">제목<input data-f="title" value="' + esc(p.title) + '"></label>' +
+        '<label class="f">연도<input data-f="year" value="' + esc(p.year) + '" inputmode="numeric"></label>' +
+        '<label class="f">분류<input data-f="category" list="cats" value="' + esc(p.category) + '"></label>' +
+        '<label class="f">역할<input data-f="role" value="' + esc(p.role) + '"></label>' +
+        '<label class="f">클라이언트<input data-f="client" value="' + esc(p.client) + '"></label>' +
+        '<label class="f wide">설명<textarea data-f="description" rows="5">' + esc(p.description) + '</textarea></label>' +
+        '</div>' +
+        '<h2>이미지</h2>' +
+        '<div id="imgbox">' + imgsHTML(p) + '</div>' +
+        '<label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple hidden>이미지를 끌어다 놓거나 눌러서 고르세요<br><span class="hint">큰 이미지는 가로 ' + MAX_SIDE + 'px로 자동으로 줄여서 올려요</span></label>' +
+        '<div><button class="btn danger" type="button" data-act="del">이 작업 삭제</button></div>' +
+        '</div>';
+    }
+
+    function renderSite() {
+      var s = state.site;
+      var links = (s.links || []).map(function (l) { return l.label + ' | ' + l.url; }).join('\n');
+      var cv = (s.cv || []).join('\n');
+      $('#app').innerHTML =
+        '<div class="panel" style="max-width:720px">' +
+        '<label class="f">이름 (홈 화면에 크게 보여요)<input data-s="name" value="' + esc(s.name) + '"></label>' +
+        '<label class="f">한 줄 소개<input data-s="tagline" value="' + esc(s.tagline) + '"></label>' +
+        '<label class="f">소개글<textarea data-s="about" rows="5">' + esc(s.about) + '</textarea></label>' +
+        '<label class="f">이메일<input data-s="email" type="email" value="' + esc(s.email) + '"></label>' +
+        '<label class="f">링크 (한 줄에 하나, 이름 | 주소)<textarea data-s="links" rows="4">' + esc(links) + '</textarea></label>' +
+        '<label class="f">이력 (한 줄에 하나)<textarea data-s="cv" rows="5">' + esc(cv) + '</textarea></label>' +
+        '</div>';
+    }
+
+    /* ---------- 이미지 처리 ---------- */
+    function loadImg(url) {
+      return new Promise(function (res, rej) {
+        var im = new Image();
+        im.onload = function () { res(im); };
+        im.onerror = function () { rej(new Error('이미지를 읽을 수 없어요')); };
+        im.src = url;
+      });
+    }
+    function extFor(type) {
+      return { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg' }[type] || 'jpg';
+    }
+    function processImage(file) {
+      if (!/^image\//.test(file.type)) return Promise.reject(new Error(file.name + ': 이미지 파일만 올릴 수 있어요'));
+      var url = URL.createObjectURL(file);
+      return loadImg(url).then(function (im) {
+        var w = im.naturalWidth || 1200, h = im.naturalHeight || 800;
+        var keepAsIs = file.type === 'image/svg+xml' || file.type === 'image/gif' ||
+          (Math.max(w, h) <= MAX_SIDE && file.size <= KEEP_BYTES && /^image\/(jpeg|png|webp)$/.test(file.type));
+        if (keepAsIs) return { blob: file, url: url, w: w, h: h };
+        var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+        var cw = Math.round(w * scale), ch = Math.round(h * scale);
+        var cv = document.createElement('canvas');
+        cv.width = cw; cv.height = ch;
+        cv.getContext('2d').drawImage(im, 0, 0, cw, ch);
+        var type = file.type === 'image/png' ? 'image/png' : file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+        return new Promise(function (res, rej) {
+          cv.toBlob(function (b) {
+            if (!b) return rej(new Error(file.name + ': 변환에 실패했어요'));
+            URL.revokeObjectURL(url);
+            res({ blob: b, url: URL.createObjectURL(b), w: cw, h: ch });
+          }, type, 0.9);
+        });
+      });
+    }
+    var counter = 0;
+    function addFiles(fileList) {
+      var p = state.projects[state.sel];
+      if (!p) return;
+      var files = Array.prototype.slice.call(fileList);
+      if (!files.length) return;
+      toast('이미지 ' + files.length + '장 처리 중...');
+      var chain = Promise.resolve();
+      var added = 0;
+      files.forEach(function (f) {
+        chain = chain.then(function () {
+          return processImage(f).then(function (r) {
+            var path = 'images/' + p.id + '-' + Date.now().toString(36) + (counter++) + '.' + extFor(r.blob.type);
+            state.newFiles[path] = r.blob;
+            state.previews[path] = r.url;
+            var im = { src: path, w: r.w, h: r.h, half: false };
+            p.images.push(im);
+            if (!p.cover) p.cover = { src: path, w: r.w, h: r.h };
+            added++;
+          }).catch(function (e) { toast(e.message); });
+        });
+      });
+      chain.then(function () {
+        if (added) { setDirty(true); toast('이미지 ' + added + '장을 추가했어요'); }
+        $('#imgbox').innerHTML = imgsHTML(p);
+      });
+    }
+
+    /* ---------- 이벤트 ---------- */
+    function move(arr, i, d) {
+      var j = i + d;
+      if (j < 0 || j >= arr.length) return false;
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      return true;
+    }
+    function fixCover(p) {
+      var has = p.cover && p.images.some(function (im) { return im.src === p.cover.src; });
+      if (!has) {
+        var f = p.images[0];
+        p.cover = f ? { src: f.src, w: f.w, h: f.h } : null;
+      }
+    }
+
+    $('#app').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b || b.tagName === 'INPUT') return;
+      var act = b.getAttribute('data-act');
+      var p = state.projects[state.sel];
+
+      if (act === 'add') {
+        var np = { id: uniqueId('work-' + Date.now().toString(36)), title: '새 작업', year: String(new Date().getFullYear()), category: '', client: '', role: '', description: '', cover: null, images: [] };
+        state.projects.unshift(np);
+        state.sel = 0;
+        setDirty(true);
+        renderList(); renderEditor();
+        var t = $('[data-f="title"]'); if (t) { t.focus(); t.select(); }
+        return;
+      }
+      var li = b.closest('li[data-i]');
+      if (li) {
+        var i = +li.getAttribute('data-i');
+        if (act === 'select') { state.sel = i; renderList(); renderEditor(); }
+        else if (act === 'p-up' || act === 'p-dn') {
+          var cur = state.projects[state.sel];
+          if (move(state.projects, i, act === 'p-up' ? -1 : 1)) {
+            state.sel = state.projects.indexOf(cur);
+            setDirty(true); renderList();
+          }
+        }
+        return;
+      }
+      if (!p) return;
+      if (act === 'del') {
+        if (confirm('"' + (p.title || '제목 없음') + '" 작업을 삭제할까요? 발행하면 되돌릴 수 없어요.')) {
+          state.projects.splice(state.sel, 1);
+          state.sel = Math.max(0, state.sel - 1);
+          setDirty(true); renderList(); renderEditor();
+        }
+        return;
+      }
+      var im = b.closest('li[data-k]');
+      if (!im) return;
+      var k = +im.getAttribute('data-k');
+      if (act === 'cover') { var x = p.images[k]; p.cover = { src: x.src, w: x.w, h: x.h }; }
+      else if (act === 'i-up') move(p.images, k, -1);
+      else if (act === 'i-dn') move(p.images, k, 1);
+      else if (act === 'i-rm') { p.images.splice(k, 1); fixCover(p); }
+      else return;
+      setDirty(true);
+      $('#imgbox').innerHTML = imgsHTML(p);
+    });
+
+    $('#app').addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'file') { addFiles(t.files); t.value = ''; return; }
+      if (t.getAttribute('data-act') === 'half') {
+        var li = t.closest('li[data-k]');
+        var p = state.projects[state.sel];
+        if (li && p) { p.images[+li.getAttribute('data-k')].half = t.checked; setDirty(true); }
+      }
+    });
+
+    $('#app').addEventListener('input', function (e) {
+      var t = e.target;
+      var f = t.getAttribute('data-f');
+      var s = t.getAttribute('data-s');
+      if (f) {
+        var p = state.projects[state.sel];
+        if (!p) return;
+        p[f] = t.value;
+        setDirty(true);
+        if (f === 'title' || f === 'year') renderListLabel();
+        if (f === 'category') renderCats();
+      } else if (s) {
+        var v = t.value;
+        if (s === 'links') {
+          state.site.links = v.split('\n').map(function (ln) {
+            var parts = ln.split('|');
+            var label = (parts.shift() || '').trim();
+            var url = parts.join('|').trim();
+            return label && url ? { label: label, url: url } : null;
+          }).filter(Boolean);
+        } else if (s === 'cv') {
+          state.site.cv = v.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        } else {
+          state.site[s] = v;
+        }
+        setDirty(true);
+      }
+    });
+    function renderListLabel() {
+      var li = $('#plist li.on .sel');
+      var p = state.projects[state.sel];
+      if (li && p) li.innerHTML = esc(p.title || '제목 없음') + '<small>' + esc(p.year) + '</small>';
+    }
+    function renderCats() {
+      var dl = $('#cats'); if (!dl) return;
+      var seen = {};
+      dl.innerHTML = state.projects.map(function (p) {
+        if (!p.category || seen[p.category]) return '';
+        seen[p.category] = 1; return '<option value="' + esc(p.category) + '">';
+      }).join('');
+    }
+
+    var appEl = $('#app');
+    appEl.addEventListener('dragover', function (e) {
+      var d = e.target.closest('#drop'); if (!d) return;
+      e.preventDefault(); d.classList.add('over');
+    });
+    appEl.addEventListener('dragleave', function (e) {
+      var d = e.target.closest('#drop'); if (d) d.classList.remove('over');
+    });
+    appEl.addEventListener('drop', function (e) {
+      var d = e.target.closest('#drop'); if (!d) return;
+      e.preventDefault(); d.classList.remove('over');
+      addFiles(e.dataTransfer.files);
+    });
+
+    document.querySelector('.tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-tab]');
+      if (!b) return;
+      state.tab = b.getAttribute('data-tab');
+      render();
+    });
+
+    /* ---------- 발행 / ZIP ---------- */
+    function validate() {
+      var ids = {};
+      for (var i = 0; i < state.projects.length; i++) {
+        var p = state.projects[i];
+        if (!String(p.title || '').trim()) return '제목이 비어 있는 작업이 있어요. (' + (i + 1) + '번째)';
+        if (ids[p.id]) return '같은 주소(id)를 쓰는 작업이 있어요: ' + p.id;
+        ids[p.id] = 1;
+        fixCover(p);
+      }
+      if (!String(state.site.name || '').trim()) return '[소개 · 사이트] 탭에서 이름을 입력해주세요.';
+      return '';
+    }
+    function jsonText(o) { return JSON.stringify(o, null, 2) + '\n'; }
+    function plan() {
+      var used = refs();
+      var files = [
+        { path: 'data/site.json', text: jsonText(state.site) },
+        { path: 'data/projects.json', text: jsonText(state.projects) }
+      ];
+      Object.keys(state.newFiles).forEach(function (path) {
+        if (used[path]) files.push({ path: path, blob: state.newFiles[path] });
+      });
+      var del = Object.keys(state.orig).filter(function (p) { return !used[p]; });
+      return { files: files, del: del, used: used };
+    }
+    function bytesToB64(u8) {
+      var s = '';
+      for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+      return btoa(s);
+    }
+    function fileBytes(f) {
+      if (f.text != null) return Promise.resolve(new TextEncoder().encode(f.text));
+      return f.blob.arrayBuffer().then(function (b) { return new Uint8Array(b); });
+    }
+    function busy(v, label) {
+      state.busy = v;
+      ['#btn-publish', '#btn-zip'].forEach(function (s) { $(s).disabled = v; });
+      if (label) $('#status').textContent = label;
+    }
+
+    function commitAll(c, pl, withDeletes) {
+      var branch = c.branch || 'main';
+      var b = base(c);
+      var parentSha, baseTree;
+      return ghJSON(c, '/git/ref/heads/' + encodeURIComponent(branch))
+        .then(function (ref) {
+          parentSha = ref.object.sha;
+          return ghJSON(c, '/git/commits/' + parentSha);
+        })
+        .then(function (commit) {
+          baseTree = commit.tree.sha;
+          var entries = [];
+          var chain = Promise.resolve();
+          pl.files.forEach(function (f, n) {
+            chain = chain.then(function () {
+              busy(true, '올리는 중 (' + (n + 1) + '/' + pl.files.length + ')');
+              return fileBytes(f).then(function (u8) {
+                return ghJSON(c, '/git/blobs', 'POST', { content: bytesToB64(u8), encoding: 'base64' });
+              }).then(function (blob) {
+                entries.push({ path: b + f.path, mode: '100644', type: 'blob', sha: blob.sha });
+              });
+            });
+          });
+          return chain.then(function () {
+            if (withDeletes) pl.del.forEach(function (p) { entries.push({ path: b + p, mode: '100644', type: 'blob', sha: null }); });
+            return ghJSON(c, '/git/trees', 'POST', { base_tree: baseTree, tree: entries });
+          });
+        })
+        .then(function (tree) {
+          return ghJSON(c, '/git/commits', 'POST', { message: '포트폴리오 업데이트 (관리자 페이지)', tree: tree.sha, parents: [parentSha] });
+        })
+        .then(function (commit) {
+          return ghJSON(c, '/git/refs/heads/' + encodeURIComponent(branch), 'PATCH', { sha: commit.sha });
+        });
+    }
+
+    function publish() {
+      if (state.busy) return;
+      var c = cfgGet();
+      if (!connected(c)) { openSettings(); toast('먼저 GitHub를 연결해주세요. 연결이 어려우면 [ZIP 받기]를 쓰세요.'); return; }
+      var msg = validate();
+      if (msg) { toast(msg); return; }
+      var pl = plan();
+      busy(true, '발행 준비 중...');
+      commitAll(c, pl, true)
+        .catch(function (err) {
+          if (pl.del.length && err.status === 422) return commitAll(c, pl, false).then(function (r) { toast('지워진 이미지 파일은 저장소에 남아 있어요.'); return r; });
+          throw err;
+        })
+        .then(function () {
+          state.orig = pl.used;
+          state.newFiles = {};
+          busy(false);
+          setDirty(false);
+          toast('발행했어요. 사이트에 반영되기까지 1~2분 걸릴 수 있어요.');
+        })
+        .catch(function (err) {
+          busy(false); setDirty(state.dirty);
+          var m = err.message;
+          if (err.status === 401) m += ' — 토큰이 올바른지, 만료되지 않았는지 확인해주세요.';
+          if (err.status === 403 || err.status === 404) m += ' — 저장소 이름과 토큰 권한(Contents: Read and write)을 확인해주세요.';
+          alert('발행하지 못했어요.\n' + m);
+        });
+    }
+
+    var crcT = (function () {
+      var t = [];
+      for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+      return t;
+    })();
+    function crc32(u8) {
+      var c = 0xFFFFFFFF;
+      for (var i = 0; i < u8.length; i++) c = crcT[(c ^ u8[i]) & 255] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function makeZip(entries) {
+      var now = new Date();
+      var dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xFFFF;
+      var dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+      var enc = new TextEncoder();
+      var parts = [], central = [], offset = 0;
+      entries.forEach(function (e) {
+        var name = enc.encode(e.name), crc = crc32(e.u8), size = e.u8.length;
+        var lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+        lh.setUint16(8, 0, true); lh.setUint16(10, dt, true); lh.setUint16(12, dd, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+        lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+        parts.push(new Uint8Array(lh.buffer), name, e.u8);
+        var ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+        ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+        ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+        central.push(new Uint8Array(ch.buffer), name);
+        offset += 30 + name.length + size;
+      });
+      var csize = 0;
+      central.forEach(function (c) { csize += c.length; });
+      var end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+      end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+      return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]), { type: 'application/zip' });
+    }
+
+    function downloadZip() {
+      if (state.busy) return;
+      var msg = validate();
+      if (msg) { toast(msg); return; }
+      var pl = plan();
+      busy(true, 'ZIP 만드는 중...');
+      Promise.all(pl.files.map(function (f) {
+        return fileBytes(f).then(function (u8) { return { name: f.path, u8: u8 }; });
+      })).then(function (entries) {
+        var blob = makeZip(entries);
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        var d = new Date();
+        a.download = 'portfolio-update-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        busy(false); setDirty(state.dirty);
+        toast('ZIP을 받았어요. 압축을 풀어 사이트 폴더에 덮어쓰고 다시 올려주세요.' + (pl.del.length ? ' (지운 이미지 ' + pl.del.length + '개는 폴더에서 직접 지워주세요)' : ''));
+      }).catch(function (e) { busy(false); setDirty(state.dirty); toast(e.message); });
+    }
+
+    /* ---------- 연결 설정 ---------- */
+    function openSettings() {
+      var c = cfgGet();
+      $('#c-owner').value = c.owner || '';
+      $('#c-repo').value = c.repo || '';
+      $('#c-branch').value = c.branch || 'main';
+      $('#c-base').value = c.base || '';
+      $('#c-token').value = c.token || '';
+      $('#dlg').showModal();
+    }
+    $('#btn-settings').addEventListener('click', openSettings);
+    $('#c-cancel').addEventListener('click', function () { $('#dlg').close(); });
+    $('#c-clear').addEventListener('click', function () {
+      try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+      $('#dlg').close(); setDirty(state.dirty); toast('연결 정보를 지웠어요.');
+    });
+    $('#cfg-form').addEventListener('submit', function () {
+      cfgSet({
+        owner: $('#c-owner').value.trim(),
+        repo: $('#c-repo').value.trim(),
+        branch: $('#c-branch').value.trim() || 'main',
+        base: $('#c-base').value.trim(),
+        token: $('#c-token').value.trim()
+      });
+      setDirty(state.dirty);
+      toast('저장했어요.');
+    });
+    $('#btn-publish').addEventListener('click', publish);
+    $('#btn-zip').addEventListener('click', downloadZip);
+
+    /* ---------- 시작 ---------- */
+    loadData().then(function (res) {
+      normalize(res);
+      setDirty(false);
+      render();
+    }).catch(function () {
+      setDirty(false);
+      $('#app').innerHTML = '<div class="err">작업 데이터를 불러오지 못했어요. 이 파일을 더블클릭해서 열었다면 웹 서버가 필요해요. ' +
+        '사이트 폴더에서 <code>python3 -m http.server</code>를 실행하고 <code>http://localhost:8000/admin/</code>으로 열어보세요. ' +
+        '이미 사이트에 올린 뒤라면 주소가 <code>/admin/</code>인지 확인해주세요.</div>';
+    });
+  })();
+  </script>
+</body>
+</html>
