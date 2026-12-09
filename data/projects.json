@@ -7,10 +7,24 @@
     "client": "",
     "role": "그래픽 디자인",
     "description": "관리자 페이지에서 이 샘플을 지우고 내 작업을 올려보세요.",
-    "cover": { "src": "images/sample-1.svg", "w": 800, "h": 1000 },
+    "cover": {
+      "src": "images/sample-1.svg",
+      "w": 800,
+      "h": 1000
+    },
     "images": [
-      { "src": "images/sample-1.svg", "w": 800, "h": 1000, "half": true },
-      { "src": "images/sample-2.svg", "w": 1200, "h": 800, "half": false }
+      {
+        "src": "images/sample-1.svg",
+        "w": 800,
+        "h": 1000,
+        "half": true
+      },
+      {
+        "src": "images/sample-2.svg",
+        "w": 1200,
+        "h": 800,
+        "half": false
+      }
     ]
   },
   {
@@ -21,9 +35,18 @@
     "client": "",
     "role": "아이덴티티",
     "description": "",
-    "cover": { "src": "images/sample-2.svg", "w": 1200, "h": 800 },
+    "cover": {
+      "src": "images/sample-2.svg",
+      "w": 1200,
+      "h": 800
+    },
     "images": [
-      { "src": "images/sample-2.svg", "w": 1200, "h": 800, "half": false }
+      {
+        "src": "images/sample-2.svg",
+        "w": 1200,
+        "h": 800,
+        "half": false
+      }
     ]
   },
   {
@@ -34,9 +57,18 @@
     "client": "",
     "role": "편집 디자인",
     "description": "",
-    "cover": { "src": "images/sample-3.svg", "w": 900, "h": 900 },
+    "cover": {
+      "src": "images/sample-3.svg",
+      "w": 900,
+      "h": 900
+    },
     "images": [
-      { "src": "images/sample-3.svg", "w": 900, "h": 900, "half": false }
+      {
+        "src": "images/sample-3.svg",
+        "w": 900,
+        "h": 900,
+        "half": false
+      }
     ]
   }
 ]
