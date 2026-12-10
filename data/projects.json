@@ -70,6 +70,12 @@
     },
     "images": [
       {
+        "src": "images/sample-identity-mxfs1lyw0.jpg",
+        "w": 2400,
+        "h": 1600,
+        "half": false
+      },
+      {
         "src": "images/sample-identity-mxfl4nh92.jpg",
         "w": 1697,
         "h": 2400,
@@ -79,12 +85,6 @@
         "src": "images/sample-identity-mxfl4nha3.jpg",
         "w": 1059,
         "h": 1497,
-        "half": false
-      },
-      {
-        "src": "images/sample-identity-mxfs1lyw0.jpg",
-        "w": 2400,
-        "h": 1600,
         "half": false
       }
     ]
