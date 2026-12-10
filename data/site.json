@@ -27,9 +27,19 @@
   },
   "hero": {
     "mode": "text",
-    "text": "portfplio\n박지선",
     "size": 25,
-    "lh": 120,
-    "height": "auto"
+    "lh": 130,
+    "height": "auto",
+    "lines": [
+      {
+        "text": "portfplio",
+        "weight": 400,
+        "size": 130,
+        "ls": 1.5
+      },
+      {
+        "text": "Park Jiseon"
+      }
+    ]
   }
 }
