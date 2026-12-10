@@ -96,7 +96,8 @@ main { flex: 1; padding: 0 var(--gut) 80px; }
 .grid { display: flex; gap: var(--gap); align-items: flex-start; }
 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
 .card { display: block; transition: opacity .25s; }
-.card .ph { background: var(--ph); overflow: hidden; }
+/* 가로형, 세로형 모두 같은 높이: 비율은 4:3 고정이고 사진은 늘리지 않고 잘라서 채워요 */
+.card .ph { background: var(--ph); overflow: hidden; aspect-ratio: 4 / 3; }
 .card img { width: 100%; height: 100%; object-fit: cover; }
 .cap { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; font-size: 14px; }
 .cap span:last-child { color: var(--mute); white-space: nowrap; }

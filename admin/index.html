@@ -86,8 +86,9 @@
     .colorin { width: 56px; height: 34px; padding: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
     .prow { align-items: center; flex-wrap: wrap; }
     #pv .hl { display: block; white-space: pre; }
-    .tbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
-    .tbar select { font-size: 13px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); max-width: 100%; }
+    .hsplit > * { min-width: 0; }
+    .tbar { max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+    .tbar select { font-size: 13px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); flex: 1 1 110px; min-width: 0; max-width: 100%; }
     .tbar .tl { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--mute); }
     .tbar input[type="number"] { width: 58px; font-size: 13px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
     .tbar .colorin { width: 34px; height: 30px; }
@@ -98,7 +99,7 @@
     #lrows { display: grid; gap: 6px; }
     .lrow { display: flex; align-items: center; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 2px 6px; }
     .lrow.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .lin { flex: 1; min-width: 0; border: 0; background: transparent; padding: 6px 4px; outline: none; line-height: 1.25; }
+    .lin { flex: 1; min-width: 0; height: 36px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: transparent; padding: 6px 4px; outline: none; line-height: 1.25; }
     .lx { background: none; border: 0; cursor: pointer; color: var(--mute); font-size: 18px; line-height: 1; padding: 4px 6px; }
     .lx:hover { color: var(--danger); }
     .photorow { display: flex; gap: 16px; align-items: center; }
@@ -532,7 +533,7 @@
       return h.lines;
     }
     function rowStyle(N, c) {
-      var px = clamp(22 * (N.size / 100), 12, 64);
+      var px = 20; // 입력줄은 크기 값과 상관없이 고정해서 흰 박스 안에 머물게 해요
       return 'font-family:' + fontOf(N.font).stack + ';font-weight:' + N.weight + ';font-style:' + (N.italic ? 'italic' : 'normal') +
         ';font-size:' + px.toFixed(1) + 'px;letter-spacing:' + (N.ls / 100) + 'em;color:' + (N.color || c.color || '#15171C') +
         ';text-align:' + (N.align || c.align);

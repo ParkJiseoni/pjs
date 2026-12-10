@@ -55,13 +55,12 @@
   function cardHTML(p) {
     var c = p.cover || {};
     var src = img(c.src);
-    var r = ratio(p);
     var inner = src
       ? '<img src="' + esc(src) + '" alt="' + esc(p.title) + '" loading="lazy"' +
         (c.w && c.h ? ' width="' + c.w + '" height="' + c.h + '"' : '') + '>'
       : '';
     return '<a class="card" href="#/work/' + encodeURIComponent(p.id) + '">' +
-      '<div class="ph" style="aspect-ratio:' + (1 / r).toFixed(4) + '">' + inner + '</div>' +
+      '<div class="ph">' + inner + '</div>' +
       '<div class="cap"><span>' + esc(p.title) + '</span><span>' + esc(p.year) + '</span></div></a>';
   }
 
@@ -78,7 +77,7 @@
     list.forEach(function (p) {
       var k = heights.indexOf(Math.min.apply(null, heights));
       buckets[k].push(cardHTML(p));
-      heights[k] += ratio(p) + 0.12;
+      heights[k] += 1;
     });
     return '<div class="grid">' + buckets.map(function (b) {
       return '<div class="col">' + b.join('') + '</div>';
