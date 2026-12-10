@@ -24,5 +24,12 @@
     "src": "images/profile-mxfm8pco.jpg",
     "w": 900,
     "h": 1200
+  },
+  "hero": {
+    "mode": "text",
+    "text": "portfplio\n박지선",
+    "size": 25,
+    "lh": 120,
+    "height": "auto"
   }
 }
