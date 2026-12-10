@@ -56,6 +56,35 @@
     .hint { font-size: 12px; color: var(--mute); }
     h2 { font-size: 16px; }
     label.btn { display: inline-block; }
+    .seg { display: flex; gap: 18px; flex-wrap: wrap; }
+    .seg label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .himg { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+    .himg img { display: block; max-width: 100%; max-height: 120px; }
+    .hsplit { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    .hsplit > .panel { grid-column: 1; grid-row: 1; }
+    #pv-wrap { grid-column: 2; grid-row: 1; position: sticky; top: 76px; display: grid; gap: 6px; }
+    @media (max-width: 900px) {
+      .hsplit { grid-template-columns: 1fr; gap: 8px; }
+      .hsplit > .panel, #pv-wrap { grid-column: 1; grid-row: auto; }
+      #pv-wrap { top: 62px; z-index: 4; background: var(--bg); padding: 4px 0 8px; }
+      #pv { max-height: 28vh; }
+    }
+    #pv { --gut: 16px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+    #pv .hero-band { position: relative; display: flex; flex-direction: column; margin: 0; padding: .8% var(--gut) 0; overflow: hidden; }
+    #pv .hero-band.has-bg { padding-top: 4%; padding-bottom: 4%; }
+    #pv .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    #pv .hero-dim { position: absolute; inset: 0; background: #000; }
+    #pv .hero-in { position: relative; width: 100%; font-size: 0; line-height: 0; }
+    #pv .hero-text { display: inline-block; white-space: pre; margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.045em; padding-bottom: .06em; }
+    #pv .hero-logo { margin: 0; font-size: 0; line-height: 0; }
+    #pv .hero-logo img { display: inline-block; max-width: 100%; height: auto; }
+    .hsec { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .hsec:last-child { border-bottom: 0; padding-bottom: 0; }
+    .val { color: var(--ink); font-weight: 600; margin-left: 6px; }
+    label.f input[type="range"] { padding: 0; border: 0; background: none; }
+    label.f select { color: var(--ink); font-size: 15px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; }
+    .colorin { width: 56px; height: 34px; padding: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+    .prow { align-items: center; flex-wrap: wrap; }
     .photorow { display: flex; gap: 16px; align-items: center; }
     .pimg { width: 96px; aspect-ratio: 3 / 4; flex: none; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; place-items: center; }
     .pimg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
@@ -109,6 +138,7 @@
   </header>
   <div class="tabs" role="tablist">
     <button type="button" role="tab" data-tab="works" aria-selected="true">작업</button>
+    <button type="button" role="tab" data-tab="hero" aria-selected="false">홈 첫 화면</button>
     <button type="button" role="tab" data-tab="site" aria-selected="false">소개 · 사이트</button>
   </div>
   <main id="app"></main>
@@ -191,6 +221,10 @@
     function refs() {
       var set = {};
       if (state.site.photo && /^images\//.test(state.site.photo.src)) set[state.site.photo.src] = 1;
+      var hh = state.site.hero || {};
+      ['image', 'bgImage'].forEach(function (k) {
+        if (hh[k] && /^images\//.test(hh[k].src)) set[hh[k].src] = 1;
+      });
       state.projects.forEach(function (p) {
         (p.images || []).forEach(function (im) { if (/^images\//.test(im.src)) set[im.src] = 1; });
         if (p.cover && /^images\//.test(p.cover.src)) set[p.cover.src] = 1;
@@ -271,7 +305,9 @@
       document.querySelectorAll('.tabs button').forEach(function (b) {
         b.setAttribute('aria-selected', b.getAttribute('data-tab') === state.tab ? 'true' : 'false');
       });
-      if (state.tab === 'site') renderSite(); else renderWorks();
+      if (state.tab === 'site') renderSite();
+      else if (state.tab === 'hero') renderHero();
+      else renderWorks();
     }
 
     function renderWorks() {
@@ -349,7 +385,8 @@
         '</div></div></div>';
       $('#app').innerHTML =
         '<div class="panel" style="max-width:720px">' + photoHTML +
-        '<label class="f">이름 (홈 화면에 크게 보여요)<input data-s="name" value="' + esc(s.name) + '"></label>' +
+        '<label class="f">이름 (브라우저 탭 제목, 하단, 이미지 설명에 쓰여요)<input data-s="name" value="' + esc(s.name) + '"></label>' +
+        '<span class="hint" style="margin-top:-8px">홈 화면 맨 위의 큰 글씨와 배경은 [홈 첫 화면] 탭에서 바꿔요.</span>' +
         '<label class="f">한 줄 소개<input data-s="tagline" value="' + esc(s.tagline) + '"></label>' +
         '<label class="f">소개글<textarea data-s="about" rows="5">' + esc(s.about) + '</textarea></label>' +
         '<label class="f">이메일<input data-s="email" type="email" value="' + esc(s.email) + '"></label>' +
@@ -357,6 +394,140 @@
         '<label class="f">이력 (한 줄에 하나)<textarea data-s="cv" rows="5">' + esc(cv) + '</textarea></label>' +
         '</div>';
     }
+
+    /* ---------- 홈 첫 화면 편집 ---------- */
+    var HEX = /^#[0-9a-fA-F]{6}$/;
+    function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+    function pick(v, list, def) { return list.indexOf(v) >= 0 ? v : def; }
+    function okImg(s) { s = String(s || ''); return /^(images\/|https?:\/\/)/.test(s) ? s : ''; }
+    function H() { if (!state.site.hero) state.site.hero = {}; return state.site.hero; }
+
+    // 공개 사이트(js/app.js)의 heroConf, heroHTML과 같은 규칙이에요. 한쪽을 고치면 다른 쪽도 맞춰주세요.
+    function heroConf() {
+      var h = state.site.hero || {};
+      var c = {};
+      c.image = h.image && okImg(h.image.src) ? h.image : null;
+      c.mode = h.mode === 'image' && c.image ? 'image' : 'text';
+      c.text = String(h.text == null ? '' : h.text).replace(/\s+$/, '');
+      if (!c.text.trim()) c.text = state.site.name || '';
+      c.align = pick(h.align, ['left', 'center', 'right'], 'left');
+      c.valign = pick(h.valign, ['top', 'center', 'bottom'], 'top');
+      c.size = clamp(Number(h.size) || 70, 20, 100);
+      c.lh = clamp(Number(h.lh) || 100, 80, 140);
+      c.color = HEX.test(h.color || '') ? h.color : '';
+      c.bgImage = h.bgImage && okImg(h.bgImage.src) ? h.bgImage : null;
+      c.bgColor = HEX.test(h.bgColor || '') ? h.bgColor : '#E4E6EA';
+      c.bgType = h.bgType === 'color' ? 'color' : (h.bgType === 'image' && c.bgImage ? 'image' : 'none');
+      c.dim = clamp(Number(h.dim) || 0, 0, 70);
+      c.height = pick(String(h.height), ['40', '60', '80'], 'auto');
+      return c;
+    }
+    function heroHTML(c, minH) {
+      var st = ['justify-content:' + { top: 'flex-start', center: 'center', bottom: 'flex-end' }[c.valign]];
+      if (c.bgType === 'color') st.push('background-color:' + c.bgColor);
+      if (minH) st.push('min-height:' + minH);
+      var body;
+      if (c.mode === 'image') {
+        body = '<h1 class="hero-logo"><img src="' + esc(thumb(c.image.src)) + '" alt="" style="width:' + c.size + '%"' +
+          (c.image.w && c.image.h ? ' width="' + c.image.w + '" height="' + c.image.h + '"' : '') + '></h1>';
+      } else {
+        body = '<h1 class="hero-text" data-size="' + c.size + '" style="line-height:' + (c.lh / 100) +
+          (c.color ? ';color:' + c.color : '') + '">' + esc(c.text) + '</h1>';
+      }
+      var bg = c.bgType === 'image'
+        ? '<img class="hero-bg" src="' + esc(thumb(c.bgImage.src)) + '" alt="">' +
+          (c.dim ? '<div class="hero-dim" style="opacity:' + (c.dim / 100) + '"></div>' : '')
+        : '';
+      return '<div class="hero-band' + (c.bgType !== 'none' ? ' has-bg' : '') + '" style="' + st.join(';') + '">' + bg +
+        '<div class="hero-in" style="text-align:' + c.align + '">' + body + '</div></div>';
+    }
+    function drawPreview() {
+      var pv = $('#pv');
+      if (!pv) return;
+      var c = heroConf();
+      var w = pv.clientWidth || 700;
+      pv.style.setProperty('--gut', (w * 0.024).toFixed(1) + 'px');
+      pv.innerHTML = heroHTML(c, c.height === 'auto' ? '' : Math.round(w * 0.5 * (+c.height) / 100) + 'px');
+      var t = pv.querySelector('.hero-text');
+      if (!t) return;
+      var avail = t.parentNode.clientWidth;
+      t.style.fontSize = '100px';
+      var tw = t.getBoundingClientRect().width;
+      if (tw && avail) t.style.fontSize = Math.min(100 * avail * (c.size / 100) / tw, 900).toFixed(1) + 'px';
+    }
+    function radios(key, cur, opts) {
+      return '<div class="seg" role="radiogroup">' + opts.map(function (o) {
+        return '<label><input type="radio" name="h-' + key + '" data-h="' + key + '" value="' + o[0] + '"' +
+          (String(cur) === o[0] ? ' checked' : '') + '> ' + o[1] + '</label>';
+      }).join('') + '</div>';
+    }
+    function rangeF(key, label, val, min, max, step, unit) {
+      return '<label class="f">' + label + '<b class="val" id="v-' + key + '">' + val + unit + '</b>' +
+        '<input type="range" data-h="' + key + '" data-unit="' + unit + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></label>';
+    }
+    function uploadRow(inputId, has, rmAct, addLabel, changeLabel) {
+      return '<div class="prow"><label class="btn sm">' + (has ? changeLabel : addLabel) +
+        '<input type="file" id="' + inputId + '" accept="image/*" hidden></label>' +
+        (has ? '<button type="button" class="btn sm danger" data-act="' + rmAct + '">지우기</button>' : '') + '</div>';
+    }
+    function renderHero() {
+      var h = state.site.hero || {};
+      var c = heroConf();
+      var wantImg = h.mode === 'image';
+      var bgType = h.bgType === 'color' || h.bgType === 'image' ? h.bgType : 'none';
+      var sec = function (title, html) { return '<div class="hsec"><span class="phead">' + title + '</span>' + html + '</div>'; };
+      var html = '';
+
+      html += sec('표시 내용', radios('mode', wantImg ? 'image' : 'text', [['text', '글씨'], ['image', '이미지 (로고, 레터링)']]));
+
+      if (!wantImg) {
+        html += sec('글씨',
+          '<label class="f">문구<textarea data-h="text" rows="3" placeholder="' + esc(state.site.name) + '">' + esc(h.text || '') + '</textarea></label>' +
+          '<span class="hint">엔터로 줄을 나눠요. 비워두면 이름(' + esc(state.site.name || '') + ')이 나와요.</span>' +
+          '<div class="prow"><span class="hint">글자색</span><input type="color" class="colorin" data-h="color" value="' + (c.color || '#15171C') + '">' +
+          '<button type="button" class="btn sm" data-act="hcolor-reset">기본색으로</button></div>' +
+          rangeF('lh', '줄 간격', c.lh, 80, 140, 5, '%'));
+      } else {
+        html += sec('이미지',
+          (c.image ? '<div class="himg"><img src="' + esc(thumb(c.image.src)) + '" alt=""></div>' : '') +
+          '<span class="hint">가로로 긴 로고나 레터링이 잘 맞아요. 배경이 투명한 PNG나 SVG를 추천해요. 올리기 전에는 글씨로 보여요.</span>' +
+          uploadRow('herofile', !!c.image, 'hero-img-rm', '이미지 올리기', '이미지 바꾸기'));
+      }
+
+      html += sec('크기와 위치',
+        rangeF('size', wantImg ? '이미지 가로 길이' : '글씨 크기 (가장 긴 줄이 화면 가로의)', c.size, 20, 100, 5, '%') +
+        '<span class="hint">가로 정렬</span>' +
+        radios('align', c.align, [['left', '왼쪽'], ['center', '가운데'], ['right', '오른쪽']]) +
+        '<span class="hint">세로 위치 (아래의 영역 높이를 키웠을 때 달라져요)</span>' +
+        radios('valign', c.valign, [['top', '위'], ['center', '가운데'], ['bottom', '아래']]));
+
+      var bgHTML = radios('bgType', bgType, [['none', '없음'], ['color', '색'], ['image', '이미지']]);
+      if (bgType === 'color') {
+        bgHTML += '<div class="prow"><span class="hint">배경색</span><input type="color" class="colorin" data-h="bgColor" value="' + c.bgColor + '"></div>';
+      } else if (bgType === 'image') {
+        bgHTML += (c.bgImage ? '<div class="himg"><img src="' + esc(thumb(c.bgImage.src)) + '" alt=""></div>' : '') +
+          '<span class="hint">사진이 영역을 가득 채우고, 넘치는 부분은 잘려요. 가로로 넓은 이미지를 추천해요.</span>' +
+          uploadRow('herobgfile', !!c.bgImage, 'hero-bg-rm', '배경 이미지 올리기', '배경 이미지 바꾸기') +
+          rangeF('dim', '어둡게 (글씨가 안 보일 때)', c.dim, 0, 70, 5, '%');
+      }
+      html += sec('배경', bgHTML);
+
+      html += sec('영역 높이',
+        '<label class="f"><select data-h="height">' +
+        [['auto', '자동 (글씨 크기에 맞춤)'], ['40', '낮게 (화면의 40%)'], ['60', '보통 (화면의 60%)'], ['80', '높게 (화면의 80%)']].map(function (o) {
+          return '<option value="' + o[0] + '"' + (c.height === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select></label>');
+
+      html += '<div><button type="button" class="btn danger" data-act="hero-reset">처음 상태로 되돌리기</button></div>';
+
+      $('#app').innerHTML =
+        '<div class="hsplit">' +
+        '<div id="pv-wrap"><div id="pv"></div><p class="hint">실제 사이트 첫 화면 위쪽과 비슷한 비율로 미리 보여줘요. 바꾼 뒤에는 [발행]을 눌러야 사이트에 반영돼요.</p></div>' +
+        '<div class="panel">' + html + '</div></div>';
+      drawPreview();
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (state.tab === 'hero') drawPreview(); });
+    window.addEventListener('resize', function () { if (state.tab === 'hero') drawPreview(); });
 
     /* ---------- 이미지 처리 ---------- */
     function loadImg(url) {
@@ -405,6 +576,21 @@
         setDirty(true);
         renderSite();
         toast('프로필 사진을 바꿨어요. 발행하면 사이트에 반영돼요.');
+      }).catch(function (e) { toast(e.message); });
+    }
+    function setHeroFile(file, key) {
+      if (!file) return;
+      toast('이미지 처리 중...');
+      processImage(file).then(function (r) {
+        var path = 'images/hero-' + Date.now().toString(36) + '.' + extFor(r.blob.type);
+        state.newFiles[path] = r.blob;
+        state.previews[path] = r.url;
+        var hh = H();
+        hh[key] = { src: path, w: r.w, h: r.h };
+        if (key === 'image') hh.mode = 'image'; else hh.bgType = 'image';
+        setDirty(true);
+        renderHero();
+        toast('이미지를 넣었어요. 발행하면 사이트에 반영돼요.');
       }).catch(function (e) { toast(e.message); });
     }
     var counter = 0;
@@ -456,6 +642,28 @@
       var act = b.getAttribute('data-act');
       var p = state.projects[state.sel];
 
+      if (act === 'hero-img-rm' || act === 'hero-bg-rm') {
+        var hh = H();
+        if (act === 'hero-img-rm') { delete hh.image; hh.mode = 'text'; }
+        else { delete hh.bgImage; hh.bgType = 'none'; }
+        setDirty(true);
+        renderHero();
+        return;
+      }
+      if (act === 'hcolor-reset') {
+        delete H().color;
+        setDirty(true);
+        renderHero();
+        return;
+      }
+      if (act === 'hero-reset') {
+        if (confirm('홈 첫 화면 설정을 처음 상태(이름만 크게)로 되돌릴까요? 발행하기 전에는 사이트에 영향이 없어요.')) {
+          delete state.site.hero;
+          setDirty(true);
+          renderHero();
+        }
+        return;
+      }
       if (act === 'photo-rm') {
         delete state.site.photo;
         setDirty(true);
@@ -518,6 +726,14 @@
       var t = e.target;
       if (t.id === 'file') { addFiles(t.files); t.value = ''; return; }
       if (t.id === 'photofile') { setPhoto(t.files[0]); t.value = ''; return; }
+      if (t.id === 'herofile') { setHeroFile(t.files[0], 'image'); t.value = ''; return; }
+      if (t.id === 'herobgfile') { setHeroFile(t.files[0], 'bgImage'); t.value = ''; return; }
+      if (t.getAttribute('data-h') && (t.type === 'radio' || t.tagName === 'SELECT')) {
+        H()[t.getAttribute('data-h')] = t.value;
+        setDirty(true);
+        renderHero();
+        return;
+      }
       if (t.getAttribute('data-act') === 'half') {
         var li = t.closest('li[data-k]');
         var p = state.projects[state.sel];
@@ -527,6 +743,17 @@
 
     $('#app').addEventListener('input', function (e) {
       var t = e.target;
+      var hk = t.getAttribute('data-h');
+      if (hk) {
+        if (t.type === 'radio' || t.tagName === 'SELECT') return;
+        var hv = t.type === 'range' ? +t.value : t.value;
+        H()[hk] = hv;
+        setDirty(true);
+        var ho = $('#v-' + hk);
+        if (ho) ho.textContent = hv + (t.getAttribute('data-unit') || '');
+        drawPreview();
+        return;
+      }
       var f = t.getAttribute('data-f');
       var s = t.getAttribute('data-s');
       if (f) {

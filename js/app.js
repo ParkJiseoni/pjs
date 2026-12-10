@@ -85,14 +85,68 @@
     }).join('') + '</div>';
   }
 
-  function fitMega() { PortfolioTitle.fit(document.getElementById('home-title')); }
+  /* ---------- 홈 첫 화면(히어로) ---------- */
+  var HEX = /^#[0-9a-fA-F]{6}$/;
+  function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+  function pick(v, list, def) { return list.indexOf(v) >= 0 ? v : def; }
+
+  function heroConf() {
+    var h = site.hero || {};
+    var c = {};
+    c.image = h.image && img(h.image.src) ? h.image : null;
+    c.mode = h.mode === 'image' && c.image ? 'image' : 'text';
+    c.text = String(h.text == null ? '' : h.text).replace(/\s+$/, '');
+    if (!c.text.trim()) c.text = site.name || '';
+    c.align = pick(h.align, ['left', 'center', 'right'], 'left');
+    c.valign = pick(h.valign, ['top', 'center', 'bottom'], 'top');
+    c.size = clamp(Number(h.size) || 70, 20, 100);
+    c.lh = clamp(Number(h.lh) || 100, 80, 140);
+    c.color = HEX.test(h.color || '') ? h.color : '';
+    c.bgImage = h.bgImage && img(h.bgImage.src) ? h.bgImage : null;
+    c.bgColor = HEX.test(h.bgColor || '') ? h.bgColor : '#E4E6EA';
+    c.bgType = h.bgType === 'color' ? 'color' : (h.bgType === 'image' && c.bgImage ? 'image' : 'none');
+    c.dim = clamp(Number(h.dim) || 0, 0, 70);
+    c.height = pick(String(h.height), ['40', '60', '80'], 'auto');
+    return c;
+  }
+
+  function heroHTML(c) {
+    var st = ['justify-content:' + { top: 'flex-start', center: 'center', bottom: 'flex-end' }[c.valign]];
+    if (c.bgType === 'color') st.push('background-color:' + c.bgColor);
+    if (c.height !== 'auto') st.push('min-height:' + c.height + 'vh');
+    var body;
+    if (c.mode === 'image') {
+      body = '<h1 class="hero-logo"><img src="' + esc(c.image.src) + '" alt="' + esc(site.name) + '" style="width:' + c.size + '%"' +
+        (c.image.w && c.image.h ? ' width="' + c.image.w + '" height="' + c.image.h + '"' : '') + '></h1>';
+    } else {
+      body = '<h1 class="hero-text" data-size="' + c.size + '" style="line-height:' + (c.lh / 100) +
+        (c.color ? ';color:' + c.color : '') + '">' + esc(c.text) + '</h1>';
+    }
+    var bg = c.bgType === 'image'
+      ? '<img class="hero-bg" src="' + esc(c.bgImage.src) + '" alt="">' +
+        (c.dim ? '<div class="hero-dim" style="opacity:' + (c.dim / 100) + '"></div>' : '')
+      : '';
+    return '<div class="hero-band' + (c.bgType !== 'none' ? ' has-bg' : '') + '" style="' + st.join(';') + '">' + bg +
+      '<div class="hero-in" style="text-align:' + c.align + '">' + body + '</div></div>';
+  }
+
+  function fitHero() {
+    var t = document.querySelector('.hero-text');
+    if (!t) return;
+    var avail = t.parentNode.clientWidth;
+    var pct = +t.getAttribute('data-size') || 70;
+    t.style.fontSize = '100px';
+    var w = t.getBoundingClientRect().width;
+    if (!w || !avail) return;
+    t.style.fontSize = Math.min(100 * avail * (pct / 100) / w, 900).toFixed(1) + 'px';
+  }
 
   function renderHome() {
     document.title = site.name || 'Portfolio';
     var cats = categories();
     view.innerHTML =
       '<section class="hero">' +
-        '<div id="home-title"></div>' +
+        heroHTML(heroConf()) +
         '<div class="hero-row">' +
           '<p class="tagline">' + esc(site.tagline) + '</p>' +
           (cats.length > 2
@@ -104,7 +158,8 @@
       '</section>' +
       '<div id="gridbox">' + gridHTML() + '</div>';
 
-    PortfolioTitle.render(document.getElementById('home-title'), site, img, false);
+    fitHero();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
 
     var f = view.querySelector('.filters');
     if (f) {
@@ -199,7 +254,7 @@
     clearTimeout(timer);
     timer = setTimeout(function () {
       if (document.body.getAttribute('data-page') === 'home') {
-        fitMega();
+        fitHero();
         if (cols() !== lastCols) {
           var box = document.getElementById('gridbox');
           if (box) box.innerHTML = gridHTML();

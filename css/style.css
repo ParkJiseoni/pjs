@@ -43,7 +43,30 @@ body[data-page="home"] #brand { visibility: hidden; }
 main { flex: 1; padding: 0 var(--gut) 80px; }
 
 /* 홈: 큰 이름 + 그리드 */
-.hero { padding: 1vh 0 28px; }
+.hero { padding: 0 0 28px; }
+.hero-band {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(var(--gut) * -1);
+  padding: 1vh var(--gut) 0;
+  overflow: hidden;
+}
+.hero-band.has-bg { padding-top: clamp(28px, 5vw, 72px); padding-bottom: clamp(28px, 5vw, 72px); }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-dim { position: absolute; inset: 0; background: #000; }
+.hero-in { position: relative; width: 100%; font-size: 0; line-height: 0; }
+.hero-text {
+  display: inline-block;
+  white-space: pre;
+  margin: 0;
+  font-size: 12vw;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  padding-bottom: 0.06em;
+}
+.hero-logo { margin: 0; font-size: 0; line-height: 0; }
+.hero-logo img { display: inline-block; max-width: 100%; height: auto; }
 .hero-row {
   display: flex;
   justify-content: space-between;
