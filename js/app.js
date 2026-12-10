@@ -90,13 +90,83 @@
   function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
   function pick(v, list, def) { return list.indexOf(v) >= 0 ? v : def; }
 
+  // 글꼴 목록. 관리자(admin/index.html)의 FONTS와 같아야 해요. 한쪽을 고치면 다른 쪽도 맞춰주세요.
+  var SANS = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+  function hundreds(a, b) { var r = []; for (var i = a; i <= b; i += 100) r.push(i); return r; }
+  var FONTS = [
+    ['pretendard', 'Pretendard (기본)', 'Pretendard Variable', hundreds(100, 900), 1],
+    ['noto-sans-kr', 'Noto Sans KR 고딕', 'Noto Sans KR', hundreds(100, 900), 1],
+    ['noto-serif-kr', 'Noto Serif KR 명조', 'Noto Serif KR', hundreds(200, 900), 1],
+    ['nanum-myeongjo', '나눔명조', 'Nanum Myeongjo', [400, 700, 800], 0],
+    ['gowun-batang', '고운바탕', 'Gowun Batang', [400, 700], 0],
+    ['hahmlet', '함렛 (세리프)', 'Hahmlet', hundreds(100, 900), 1],
+    ['gothic-a1', 'Gothic A1', 'Gothic A1', hundreds(100, 900), 0],
+    ['ibm-plex-sans-kr', 'IBM Plex Sans KR', 'IBM Plex Sans KR', hundreds(100, 700), 0],
+    ['black-han-sans', '블랙한산스 (굵은 제목용)', 'Black Han Sans', [400], 0],
+    ['do-hyeon', '도현', 'Do Hyeon', [400], 0],
+    ['nanum-pen', '나눔손글씨 펜', 'Nanum Pen Script', [400], 0],
+    ['east-sea-dokdo', '동해독도', 'East Sea Dokdo', [400], 0],
+    ['playfair', 'Playfair Display (영문)', 'Playfair Display', hundreds(400, 900), 1],
+    ['dm-serif', 'DM Serif Display (영문)', 'DM Serif Display', [400], 0],
+    ['bebas', 'Bebas Neue (영문)', 'Bebas Neue', [400], 0],
+    ['space-grotesk', 'Space Grotesk (영문)', 'Space Grotesk', hundreds(300, 700), 1],
+    ['inter', 'Inter (영문)', 'Inter', hundreds(100, 900), 1]
+  ].map(function (d) {
+    return { id: d[0], name: d[1], family: d[2], w: d[3], range: !!d[4],
+      stack: d[0] === 'pretendard' ? SANS : "'" + d[2] + "', " + SANS };
+  });
+  function fontOf(id) {
+    for (var i = 0; i < FONTS.length; i++) if (FONTS[i].id === id) return FONTS[i];
+    return FONTS[0];
+  }
+  function snapW(f, w) {
+    var best = f.w[0];
+    f.w.forEach(function (x) { if (Math.abs(x - w) < Math.abs(best - w)) best = x; });
+    return best;
+  }
+  function googleHref(f) {
+    var q = 'family=' + encodeURIComponent(f.family).replace(/%20/g, '+');
+    if (f.w.length > 1) q += ':wght@' + (f.range ? f.w[0] + '..' + f.w[f.w.length - 1] : f.w.join(';'));
+    return 'https://fonts.googleapis.com/css2?' + q + '&display=swap';
+  }
+
+  function normLine(L) {
+    L = L || {};
+    var f = fontOf(L.font);
+    var ls = (L.ls == null || L.ls === '' || isNaN(Number(L.ls))) ? -4.5 : Number(L.ls);
+    return {
+      text: String(L.text == null ? '' : L.text),
+      font: f.id,
+      weight: snapW(f, Number(L.weight) || 800),
+      size: clamp(Number(L.size) || 100, 30, 300),
+      italic: !!L.italic,
+      color: HEX.test(L.color || '') ? L.color : '',
+      ls: clamp(ls, -10, 30),
+      align: pick(L.align, ['left', 'center', 'right'], '')
+    };
+  }
+  function normLines(h, name) {
+    var src = Array.isArray(h.lines) && h.lines.length
+      ? h.lines
+      : String(h.text == null ? '' : h.text).replace(/\s+$/, '').split('\n').map(function (t) { return { text: t }; });
+    var out = src.map(normLine);
+    if (!out.some(function (L) { return L.text.trim(); })) out = [normLine({ text: name || '' })];
+    return out;
+  }
+  function lineHTML(L) {
+    var st = 'font-family:' + fontOf(L.font).stack + ';font-weight:' + L.weight + ';font-size:' + L.size + '%;letter-spacing:' + (L.ls / 100) + 'em';
+    if (L.italic) st += ';font-style:italic';
+    if (L.color) st += ';color:' + L.color;
+    if (L.align) st += ';text-align:' + L.align;
+    return '<span class="hl" style="' + st + '">' + (L.text ? esc(L.text) : '&nbsp;') + '</span>';
+  }
+
   function heroConf() {
     var h = site.hero || {};
     var c = {};
     c.image = h.image && img(h.image.src) ? h.image : null;
     c.mode = h.mode === 'image' && c.image ? 'image' : 'text';
-    c.text = String(h.text == null ? '' : h.text).replace(/\s+$/, '');
-    if (!c.text.trim()) c.text = site.name || '';
+    c.lines = normLines(h, site.name);
     c.align = pick(h.align, ['left', 'center', 'right'], 'left');
     c.valign = pick(h.valign, ['top', 'center', 'bottom'], 'top');
     c.size = clamp(Number(h.size) || 70, 20, 100);
@@ -120,7 +190,7 @@
         (c.image.w && c.image.h ? ' width="' + c.image.w + '" height="' + c.image.h + '"' : '') + '></h1>';
     } else {
       body = '<h1 class="hero-text" data-size="' + c.size + '" style="line-height:' + (c.lh / 100) +
-        (c.color ? ';color:' + c.color : '') + '">' + esc(c.text) + '</h1>';
+        (c.color ? ';color:' + c.color : '') + '">' + c.lines.map(lineHTML).join('') + '</h1>';
     }
     var bg = c.bgType === 'image'
       ? '<img class="hero-bg" src="' + esc(c.bgImage.src) + '" alt="">' +
@@ -141,6 +211,31 @@
     t.style.fontSize = Math.min(100 * avail * (pct / 100) / w, 900).toFixed(1) + 'px';
   }
 
+  // 줄에서 쓴 글꼴만 Google Fonts에서 불러오고, 도착하면 크기를 다시 맞춰요.
+  var fontLinks = {};
+  function loadHeroFonts(c) {
+    if (c.mode !== 'text') return;
+    var jobs = [];
+    c.lines.forEach(function (L) {
+      var f = fontOf(L.font);
+      if (f.id === 'pretendard') return;
+      if (!fontLinks[f.id]) {
+        fontLinks[f.id] = new Promise(function (res) {
+          var lk = document.createElement('link');
+          lk.rel = 'stylesheet';
+          lk.href = googleHref(f);
+          lk.onload = res;
+          lk.onerror = res;
+          document.head.appendChild(lk);
+        });
+      }
+      jobs.push(fontLinks[f.id].then(function () {
+        return document.fonts.load(L.weight + ' 100px "' + f.family + '"', L.text || ' ');
+      }));
+    });
+    if (jobs.length) Promise.all(jobs).then(fitHero, fitHero);
+  }
+
   function renderHome() {
     document.title = site.name || 'Portfolio';
     var cats = categories();
@@ -159,6 +254,7 @@
       '<div id="gridbox">' + gridHTML() + '</div>';
 
     fitHero();
+    loadHeroFonts(heroConf());
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHero);
 
     var f = view.querySelector('.filters');
